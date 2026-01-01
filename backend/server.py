@@ -295,7 +295,10 @@ async def create_order(order_data: OrderCreate, user: dict = Depends(get_current
         order_doc["payment_status"] = "cash_on_delivery"
         order_doc["order_status"] = "confirmed"
     
-    return {"order": order_doc, "requires_payment": order_data.payment_method == "stripe"}
+    # Get the order from DB to ensure clean response without ObjectId
+    created_order = await db.orders.find_one({"id": order_id}, {"_id": 0})
+    
+    return {"order": created_order, "requires_payment": order_data.payment_method == "stripe"}
 
 @api_router.get("/orders", response_model=List[OrderResponse])
 async def get_user_orders(user: dict = Depends(get_current_user)):
