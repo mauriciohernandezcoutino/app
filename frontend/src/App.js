@@ -43,7 +43,7 @@ const ProtectedRoute = ({ children }) => {
 
 // Admin Route Component
 const AdminRoute = ({ children }) => {
-  const { isAdmin, loading } = useAuth();
+  const { isAdmin, isAuthenticated, loading } = useAuth();
   
   if (loading) {
     return (
@@ -51,6 +51,10 @@ const AdminRoute = ({ children }) => {
         <div className="animate-spin rounded-full h-12 w-12 border-4 border-primary border-t-transparent"></div>
       </div>
     );
+  }
+  
+  if (!isAuthenticated) {
+    return <Navigate to="/auth" replace />;
   }
   
   if (!isAdmin) {
